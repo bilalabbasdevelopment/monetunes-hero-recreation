@@ -20,7 +20,7 @@ export function HeroSection() {
           </div>
         </div>
 
-        <div className="mt-auto border-t border-border pt-6 md:mt-2 md:pt-7 xl:mt-2">
+        <div className="mt-auto border-t border-border pt-6 md:mt-12 md:pt-7 xl:mt-12">
           <SocietyMarquee />
         </div>
       </div>
