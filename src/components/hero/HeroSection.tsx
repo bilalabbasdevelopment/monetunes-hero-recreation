@@ -15,8 +15,8 @@ export function HeroSection() {
             <HeroContent />
           </div>
 
-          <div className="order-2 hidden w-full pt-2 md:block xl:pt-0">
-            <SocietyNetwork />
+          <div className="order-2 hidden self-start md:block md:pt-2">
+            <SocietyNetwork className="block h-auto w-full" />
           </div>
         </div>
 

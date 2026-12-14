@@ -1,156 +1,171 @@
-import { motion } from 'framer-motion'
 import { NETWORK_NODES } from '../../data/societies'
 
-const FLOW_DURATIONS = [2.58, 2.15, 3.07, 1.96, 2.78, 2.25]
-
 /**
- * Positions for a 3+3 column layout (percent of the canvas).
- * Left/right columns stay nearly vertical like the Monetunes reference.
+ * Hub-and-spoke society diagram — a 1:1 port of the monetunes.com desktop hero.
+ * Six societies send red "comet" trails along their rail into the Monetunes hub;
+ * each arrival fires a pulse ring on the hub and the source node flashes red.
  */
-const NODE_POS = {
-  left: [
-    { x: 11, y: 20 },
-    { x: 11, y: 50 },
-    { x: 11, y: 80 },
-  ],
-  right: [
-    { x: 89, y: 20 },
-    { x: 89, y: 50 },
-    { x: 89, y: 80 },
-  ],
-} as const
 
-const HUB = { x: 50, y: 50 }  
+const HUB = { x: 626, y: 318 }
 
-function nodeCenter(side: 'left' | 'right', row: 0 | 1 | 2) {
-  return NODE_POS[side][row]
-}
-function lineEndTowardNode(
-  from: { x: number; y: number },
-  to: { x: number; y: number },
-  stopShortBy: number,
-) {
-  const dx = to.x - from.x
-  const dy = to.y - from.y
-  const len = Math.hypot(dx, dy) || 1
+/** Node centres and logo box sizes in SVG user units, in NETWORK_NODES order. */
+const NODE_LAYOUT = [
+  { x: 410, y: 200, box: 38 }, // PRS
+  { x: 410, y: 318, box: 37 }, // GEMA
+  { x: 410, y: 436, box: 50 }, // SACEM
+  { x: 842, y: 200, box: 56 }, // ASCAP
+  { x: 842, y: 318, box: 56 }, // JASRAC
+  { x: 842, y: 436, box: 44 }, // 200+
+]
 
-  return {
-    x: to.x - (dx / len) * stopShortBy,
-    y: to.y - (dy / len) * stopShortBy,
-  }
-}
+/** Rails run from the hub's edge to each node's edge (hub → node direction). */
+const RAILS = [
+  'M550.0,276.5 L459.1,226.8',
+  'M550.0,318.0 L466.0,318.0',
+  'M550.0,359.5 L459.1,409.2',
+  'M702.0,276.5 L792.9,226.8',
+  'M702.0,318.0 L786.0,318.0',
+  'M702.0,359.5 L792.9,409.2',
+]
 
-export function SocietyNetwork() {
+const SPEED = 1.45
+const DURATIONS = [1.55, 1.92, 1.35, 1.78, 1.48, 2.12].map((d) => +(d * SPEED).toFixed(3))
+const DELAYS = [0, 0.63, 1.11, 0.27, 1.44, 0.85].map((d) => +(d * SPEED).toFixed(3))
+/** Percent of each cycle at which the comet reaches the hub (matches the CSS keyframe names). */
+const ARRIVE_AT = [55, 42, 60, 45, 58, 40]
+
+/** Stacked dashes of growing length and shrinking width form the comet's tapered tail. */
+const TRAIL_LENGTHS = [30, 51, 71, 92, 113, 133, 154, 175, 195, 216, 237, 257, 278, 299, 319, 340]
+const HEAD_WIDTH = 2.6
+const TAIL_WIDTH = 1.4
+
+const ARIA_LABEL = `Monetunes collecting royalties from ${NETWORK_NODES.filter((n) => !n.isCount)
+  .map((n) => n.label)
+  .join(', ')}, and 200+ collection societies worldwide`
+
+export function SocietyNetwork({ className = 'block h-auto w-full' }: { className?: string }) {
   return (
-    <motion.div
-      className="relative mx-auto aspect-[1.2/1] w-full max-w-[480px] xl:max-w-[520px]"
-      initial={{ opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
-      aria-hidden="true"
+    <svg
+      viewBox="360 150 532 336"
+      preserveAspectRatio="xMaxYMid meet"
+      className={className}
+      fill="none"
+      role="img"
+      aria-label={ARIA_LABEL}
     >
-      <svg
-        className="absolute inset-0 size-full"
-        viewBox="0 0 100 100"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-        preserveAspectRatio="xMidYMid meet"
-      >
-        {NETWORK_NODES.map((node, index) => {
-          const pos = nodeCenter(node.side, node.row)
-          const duration = FLOW_DURATIONS[index % FLOW_DURATIONS.length]
-          const end = lineEndTowardNode(HUB, pos, 9)
-          const start = lineEndTowardNode(pos, HUB, 17)
-          return (
-            <g key={`wire-${node.id}`}>
-              <line
-                x1={start.x}
-                y1={start.y}
-                x2={end.x}
-                y2={end.y}
-                stroke="rgba(249,249,249,0.22)"
-                strokeWidth="0.35"
-              />
-              <line
-                x1={start.x}
-                y1={start.y}
-                x2={end.x}
-                y2={end.y}
-                stroke="#D81A37"
-                strokeWidth="0.5"
-                strokeLinecap="round"
-                className="society-flow-path"
-                style={{
-                  animationDuration: `${duration * 15}s`,
-                  animationDelay: `${index * 0.2}s`,
-                }}
-              />
-            </g>
-          )
-        })}
+      <defs>
+        <linearGradient id="societyRail" gradientUnits="userSpaceOnUse" x1="459" y1="0" x2="787" y2="0">
+          <stop offset="0" stopColor="#F9F9F9" stopOpacity="0.14" />
+          <stop offset="0.5" stopColor="#F9F9F9" stopOpacity="0.34" />
+          <stop offset="1" stopColor="#F9F9F9" stopOpacity="0.14" />
+        </linearGradient>
+      </defs>
 
-        <rect
-          x="38.6"
-          y="38.6"
-          width="22.8"
-          height="22.8"
-          rx="3.2"
-          stroke="rgba(216,26,55,0.4)"
-          strokeWidth="0.35"
-          fill="none"
-        />
-      </svg>
+      {/* Static rails */}
+      <g stroke="url(#societyRail)" strokeWidth="1.5" strokeLinecap="round">
+        {RAILS.map((d, i) => (
+          <path key={`rail-${i}`} d={d} />
+        ))}
+      </g>
 
-      {/* <div className="absolute left-1/2 top-1/2 z-10 flex aspect-square w-[27%] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-[9%] bg-viz-red">
-        <img
-          src="/assets/monetunes-icon-white.png"
-          alt=""
-          className="w-[56%] object-contain"
-          draggable={false}
-        />
-      </div> */}
-      <div className="absolute left-1/2 top-1/2 z-10 flex aspect-square w-[27%] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-[9%] bg-viz-red animate-hub-receive">
-  <img
-    src="/assets/monetunes-icon-white.png"
-    alt=""
-    className="w-[56%] object-contain"
-    draggable={false}
-  />
-</div>
-
-      {NETWORK_NODES.map((node, index) => {
-        const pos = nodeCenter(node.side, node.row)
-        const duration = FLOW_DURATIONS[index % FLOW_DURATIONS.length]
-        return (
-          <div
-            key={node.id}
-            className="absolute z-10 aspect-square w-[21%] -translate-x-1/2 -translate-y-1/2"
-            style={{ left: `${pos.x}%`, top: `${pos.y}%` }}
-          >
-            <span
-              className="pointer-events-none absolute inset-0 rounded-full border-2 border-viz-red"
+      {/* Comet trails travelling node → hub */}
+      <g stroke="#D81A37" strokeLinecap="butt">
+        {RAILS.map((d, i) =>
+          TRAIL_LENGTHS.map((len, j) => (
+            <path
+              key={`flow-${i}-${j}`}
+              className="society-flow"
+              d={d}
+              pathLength={1000}
+              strokeOpacity="0.15"
+              strokeWidth={+(HEAD_WIDTH - (j / (TRAIL_LENGTHS.length - 1)) * (HEAD_WIDTH - TAIL_WIDTH)).toFixed(2)}
+              strokeDasharray={`${len} 2000`}
               style={{
-                animation: `society-land ${duration}s linear infinite`,
-                animationDelay: `${index * 0.2}s`,
+                animation: `society-flow-${ARRIVE_AT[i]} ${DURATIONS[i]}s infinite`,
+                animationDelay: `${DELAYS[i]}s`,
               }}
             />
-            <div className="relative flex size-full items-center justify-center rounded-full border border-[rgba(249,249,249,0.14)] bg-surface">
-              {node.isCount ? (
-                <span className="text-[clamp(12px,2.4vw,16px)] font-bold leading-none text-viz-red">
-                  {node.label}
-                </span>
-              ) : (
-                <img
-                  src={node.logo}
-                  alt={node.label}
-                  className="w-[58%] object-contain"
-                  draggable={false}
-                />
-              )}
-            </div>
-          </div>
+          )),
+        )}
+      </g>
+
+      {/* Hub pulse ring fired when each comet lands */}
+      {RAILS.map((_, i) => (
+        <rect
+          key={`land-${i}`}
+          className="society-land"
+          x={HUB.x - 66}
+          y={HUB.y - 66}
+          width="132"
+          height="132"
+          rx="12"
+          fill="none"
+          stroke="#D81A37"
+          strokeWidth="1.5"
+          style={{
+            animation: `society-land-${ARRIVE_AT[i]} ${DURATIONS[i]}s linear infinite`,
+            animationDelay: `${DELAYS[i]}s`,
+          }}
+        />
+      ))}
+
+      {/* Society nodes */}
+      {NETWORK_NODES.map((node, i) => {
+        const { x, y, box } = NODE_LAYOUT[i]
+        return (
+          <g key={node.id} transform={`translate(${x} ${y})`}>
+            <circle
+              className="society-depart"
+              r="48"
+              fill="#F9F9F9"
+              fillOpacity="0.04"
+              stroke="rgba(249,249,249,0.18)"
+              strokeWidth="1"
+              style={{
+                animation: `society-depart ${DURATIONS[i]}s linear infinite`,
+                animationDelay: `${DELAYS[i]}s`,
+              }}
+            />
+            {node.isCount ? (
+              <text
+                x="0"
+                y="0"
+                textAnchor="middle"
+                dominantBaseline="central"
+                fill="#D81A37"
+                fontSize="23"
+                fontWeight="700"
+                letterSpacing="-0.5"
+                style={{ fontVariantNumeric: 'tabular-nums' }}
+              >
+                {node.label}
+              </text>
+            ) : (
+              <image
+                href={node.logo}
+                x={-box / 2}
+                y={-box / 2}
+                width={box}
+                height={box}
+                preserveAspectRatio="xMidYMid meet"
+              />
+            )}
+          </g>
         )
       })}
-    </motion.div>
+
+      {/* Monetunes hub */}
+      <g transform={`translate(${HUB.x} ${HUB.y})`}>
+        <rect x="-66" y="-66" width="132" height="132" rx="12" fill="#D81A37" />
+        <image
+          href="/assets/monetunes-icon-white.png"
+          x="-33"
+          y="-33"
+          width="66"
+          height="66"
+          preserveAspectRatio="xMidYMid meet"
+        />
+      </g>
+    </svg>
   )
 }

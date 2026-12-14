@@ -70,51 +70,98 @@
 }
 
 
-@keyframes society-flow {
-  0% {
-    stroke-dashoffset: 1000;
-  }
-  100% {
-    stroke-dashoffset: 2000;
-  }
+/* Society network (hero) — keyframes ported from monetunes.com */
+@keyframes society-depart {
+  0% { stroke: rgba(249, 249, 249, 0.18); }
+  4% { stroke: rgba(216, 26, 55, 0.7); }
+  24%, 100% { stroke: rgba(249, 249, 249, 0.18); }
 }
 
-@keyframes society-land {
-  0% {
-    opacity: 0;
-    transform: scale(1);
-  }
-  5% {
-    opacity: 0.7;
-    transform: scale(1.04);
-  }
-  18% {
-    opacity: 0;
-    transform: scale(1.18);
-  }
-  100% {
-    opacity: 0;
-    transform: scale(1.18);
-  }
+@keyframes society-flow-55 {
+  0% { stroke-dashoffset: -1000; animation-timing-function: cubic-bezier(0.35, 0, 0.65, 1); }
+  55% { stroke-dashoffset: 0; animation-timing-function: cubic-bezier(0.4, 0, 0.3, 1); }
+  68%, 100% { stroke-dashoffset: 360; }
+}
+@keyframes society-land-55 {
+  0%, 55% { opacity: 0; transform: scale(1.02); stroke-width: 3; }
+  58% { opacity: 0.9; transform: scale(1.09); }
+  76% { opacity: 0; transform: scale(1.24); stroke-width: 0.8; }
+  100% { opacity: 0; transform: scale(1.02); stroke-width: 3; }
 }
 
-.society-flow-path {
-  stroke-dasharray: 8 992;
-  animation-name: society-flow;
-  animation-timing-function: linear;
-  animation-iteration-count: infinite;
+@keyframes society-flow-42 {
+  0% { stroke-dashoffset: -1000; animation-timing-function: cubic-bezier(0.35, 0, 0.65, 1); }
+  42% { stroke-dashoffset: 0; animation-timing-function: cubic-bezier(0.4, 0, 0.3, 1); }
+  55%, 100% { stroke-dashoffset: 360; }
+}
+@keyframes society-land-42 {
+  0%, 42% { opacity: 0; transform: scale(1.02); stroke-width: 3; }
+  45% { opacity: 0.9; transform: scale(1.09); }
+  63% { opacity: 0; transform: scale(1.24); stroke-width: 0.8; }
+  100% { opacity: 0; transform: scale(1.02); stroke-width: 3; }
 }
 
-@keyframes society-wire-pulse {
-  0%,
-  100% {
-    stroke: rgba(249, 249, 249, 0.18);
+@keyframes society-flow-60 {
+  0% { stroke-dashoffset: -1000; animation-timing-function: cubic-bezier(0.35, 0, 0.65, 1); }
+  60% { stroke-dashoffset: 0; animation-timing-function: cubic-bezier(0.4, 0, 0.3, 1); }
+  73%, 100% { stroke-dashoffset: 360; }
+}
+@keyframes society-land-60 {
+  0%, 60% { opacity: 0; transform: scale(1.02); stroke-width: 3; }
+  63% { opacity: 0.9; transform: scale(1.09); }
+  81% { opacity: 0; transform: scale(1.24); stroke-width: 0.8; }
+  100% { opacity: 0; transform: scale(1.02); stroke-width: 3; }
+}
+
+@keyframes society-flow-45 {
+  0% { stroke-dashoffset: -1000; animation-timing-function: cubic-bezier(0.35, 0, 0.65, 1); }
+  45% { stroke-dashoffset: 0; animation-timing-function: cubic-bezier(0.4, 0, 0.3, 1); }
+  58%, 100% { stroke-dashoffset: 360; }
+}
+@keyframes society-land-45 {
+  0%, 45% { opacity: 0; transform: scale(1.02); stroke-width: 3; }
+  48% { opacity: 0.9; transform: scale(1.09); }
+  66% { opacity: 0; transform: scale(1.24); stroke-width: 0.8; }
+  100% { opacity: 0; transform: scale(1.02); stroke-width: 3; }
+}
+
+@keyframes society-flow-58 {
+  0% { stroke-dashoffset: -1000; animation-timing-function: cubic-bezier(0.35, 0, 0.65, 1); }
+  58% { stroke-dashoffset: 0; animation-timing-function: cubic-bezier(0.4, 0, 0.3, 1); }
+  71%, 100% { stroke-dashoffset: 360; }
+}
+@keyframes society-land-58 {
+  0%, 58% { opacity: 0; transform: scale(1.02); stroke-width: 3; }
+  61% { opacity: 0.9; transform: scale(1.09); }
+  79% { opacity: 0; transform: scale(1.24); stroke-width: 0.8; }
+  100% { opacity: 0; transform: scale(1.02); stroke-width: 3; }
+}
+
+@keyframes society-flow-40 {
+  0% { stroke-dashoffset: -1000; animation-timing-function: cubic-bezier(0.35, 0, 0.65, 1); }
+  40% { stroke-dashoffset: 0; animation-timing-function: cubic-bezier(0.4, 0, 0.3, 1); }
+  53%, 100% { stroke-dashoffset: 360; }
+}
+@keyframes society-land-40 {
+  0%, 40% { opacity: 0; transform: scale(1.02); stroke-width: 3; }
+  43% { opacity: 0.9; transform: scale(1.09); }
+  61% { opacity: 0; transform: scale(1.24); stroke-width: 0.8; }
+  100% { opacity: 0; transform: scale(1.02); stroke-width: 3; }
+}
+
+.society-land {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .society-flow,
+  .society-land {
+    animation: none !important;
+    opacity: 0 !important;
   }
-  4% {
-    stroke: rgba(216, 26, 55, 0.7);
-  }
-  24% {
-    stroke: rgba(249, 249, 249, 0.18);
+  .society-depart {
+    animation: none !important;
   }
 }
 
@@ -129,10 +176,5 @@
   animation-play-state: paused;
 }
 
-/* .society-flow-path {
-  stroke-dasharray: 28 972;
-  animation-name: society-flow;
-  animation-timing-function: cubic-bezier(0.35, 0, 0.65, 1);
-  animation-iteration-count: infinite;
-} */
+
 
