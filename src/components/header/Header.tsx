@@ -28,6 +28,8 @@ export function Header() {
               <a
                 key={link.label}
                 href={link.href}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="inline-flex items-center gap-1 rounded-[4px] px-3 py-2 text-[14px] font-medium text-muted transition-colors duration-150 hover:text-fg"
               >
                 {link.label}

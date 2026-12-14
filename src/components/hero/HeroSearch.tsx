@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
+import { FIND_ROYALTIES_LINK } from '../../data/navigation'
 import { Button } from '../ui/Button'
 
 export function HeroSearch() {
@@ -7,6 +8,12 @@ export function HeroSearch() {
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    const url = new URL(FIND_ROYALTIES_LINK)
+    const trimmed = query.trim()
+    if (trimmed) {
+      url.searchParams.set('q', trimmed)
+    }
+    window.open(url.toString(), '_blank', 'noopener,noreferrer')
   }
 
   return (

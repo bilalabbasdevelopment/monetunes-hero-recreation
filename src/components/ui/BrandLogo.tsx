@@ -1,3 +1,5 @@
+import { HOME_LINK } from '../../data/navigation'
+
 type BrandLogoProps = {
   className?: string
   height?: number
@@ -6,7 +8,9 @@ type BrandLogoProps = {
 export function BrandLogo({ className = '', height = 28 }: BrandLogoProps) {
   return (
     <a
-      href="#top"
+      href={HOME_LINK}
+      target="_blank"
+      rel="noopener noreferrer"
       className={`inline-flex items-center shrink-0 ${className}`}
       aria-label="Monetunes home"
     >

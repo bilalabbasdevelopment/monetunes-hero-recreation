@@ -24,6 +24,8 @@ export function MobileMenu({ open, onClose }: MobileMenuProps) {
                 <li key={link.label}>
                   <a
                     href={link.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
                     onClick={onClose}
                     className="flex items-center justify-between border-b border-border px-1 py-3.5 text-[15px] font-medium text-muted transition-colors hover:text-fg"
                   >

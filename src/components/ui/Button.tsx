@@ -42,8 +42,16 @@ export function Button(props: ButtonProps) {
 
   if ('href' in props && props.href) {
     const { href, variant: _v, className: _c, children: _ch, ...rest } = props
+    const external = /^https?:\/\//i.test(href)
     return (
-      <a href={href} className={classes} {...rest}>
+      <a
+        href={href}
+        className={classes}
+        {...(external
+          ? { target: '_blank', rel: 'noopener noreferrer' }
+          : {})}
+        {...rest}
+      >
         {children}
       </a>
     )
